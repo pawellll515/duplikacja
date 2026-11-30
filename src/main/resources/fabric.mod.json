@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "itemduplicator",
+  "version": "${version}",
+  "name": "ItemDuplicator",
+  "description": "Client-side demo and visual prank tools.",
+  "authors": ["ItemDuplicator"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "pl.itemduplicator.ItemDuplicatorClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
