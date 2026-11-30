@@ -1,38 +1,52 @@
+
 package pl.itemduplicator;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class ItemDuplicatorScreen extends Screen {
+
     public ItemDuplicatorScreen() {
         super(Component.literal("ItemDuplicator"));
     }
 
     @Override
     protected void init() {
+
         int centerX = this.width / 2;
         int centerY = this.height / 2;
 
         this.addRenderableWidget(Button.builder(
-            Component.literal("Kopiuj trzymany item (singleplayer creative)"),
+            Component.literal("Kopiuj trzymany item"),
             button -> {
-                boolean success = ItemDuplicatorClient.duplicateHeldStackLocally(this.minecraft);
+
+                boolean success =
+                    ItemDuplicatorClient.duplicateHeldStackLocally(
+                        Minecraft.getInstance()
+                    );
+
                 if (success) {
-                    ItemDuplicatorClient.showMessage(this.minecraft, "Skopiowano przedmiot w lokalnym świecie.");
+                    ItemDuplicatorClient.showMessage(
+                        Minecraft.getInstance(),
+                        "Skopiowano przedmiot!"
+                    );
                 } else {
-                    ItemDuplicatorClient.showMessage(this.minecraft,
-                        "Dostępne tylko w lokalnym świecie singleplayer w trybie kreatywnym.");
+                    ItemDuplicatorClient.showMessage(
+                        Minecraft.getInstance(),
+                        "Wymagany singleplayer i tryb kreatywny!"
+                    );
                 }
             }
         ).bounds(centerX - 145, centerY - 30, 290, 20).build());
 
         this.addRenderableWidget(Button.builder(
-            Component.literal("Tryb trollowania: pokaż fałszywy komunikat"),
+            Component.literal("Tryb trollowania"),
             button -> ItemDuplicatorClient.showMessage(
-                this.minecraft,
-                "§a[ItemDuplicator] §fOtrzymano 64x diament (efekt wizualny)"
+                Minecraft.getInstance(),
+                "§a[ItemDuplicator] §fOtrzymano 64x diament! (efekt wizualny)"
             )
         ).bounds(centerX - 145, centerY, 290, 20).build());
 
@@ -43,13 +57,38 @@ public final class ItemDuplicatorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
-        super.render(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 65, 0xFFFFFF);
-        graphics.drawCenteredString(this.font,
-            "Kopiowanie jest lokalne; serwer multiplayer zarządza ekwipunkiem.",
-            this.width / 2, this.height / 2 + 72, 0xAAAAAA);
+    public void extractRenderState(
+        GuiGraphicsExtractor graphics,
+        int mouseX,
+        int mouseY,
+        float delta
+    ) {
+
+        graphics.fill(
+            0, 0,
+            this.width, this.height,
+            0xC0101010
+        );
+
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+
+        graphics.text(
+            this.font,
+            this.title,
+            this.width / 2 - this.font.width(this.title) / 2,
+            this.height / 2 - 65,
+            0xFFFFFFFF
+        );
+
+        String info = "Kopiowanie lokalne; multiplayer zarzadza ekwipunkiem.";
+
+        graphics.text(
+            this.font,
+            info,
+            this.width / 2 - this.font.width(info) / 2,
+            this.height / 2 + 72,
+            0xFFAAAAAA
+        );
     }
 
     @Override
