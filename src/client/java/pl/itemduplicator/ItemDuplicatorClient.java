@@ -1,23 +1,28 @@
+
 package pl.itemduplicator;
+
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 public final class ItemDuplicatorClient implements ClientModInitializer {
+
     private static KeyMapping openMenuKey;
 
     @Override
     public void onInitializeClient() {
-        openMenuKey = KeyBindingHelper.registerKeyBinding(
+
+        openMenuKey = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                 "key.itemduplicator.open_menu",
-                GLFW.GLFW_KEY_R,
+                InputConstants.KEY_R,
                 KeyMapping.Category.MISC
             )
         );
@@ -25,17 +30,14 @@ public final class ItemDuplicatorClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
                 if (client.player != null) {
-                    client.setScreen(new ItemDuplicatorScreen());
+                    client.gui.setScreen(new ItemDuplicatorScreen());
                 }
             }
         });
     }
 
-    /**
-     * Adds a copy only in a local singleplayer creative world.
-     * Multiplayer inventories are server-authoritative and are intentionally untouched.
-     */
     static boolean duplicateHeldStackLocally(Minecraft client) {
+
         if (client.player == null || !client.hasSingleplayerServer()) {
             return false;
         }
@@ -45,20 +47,20 @@ public final class ItemDuplicatorClient implements ClientModInitializer {
         }
 
         ItemStack held = client.player.getMainHandItem();
+
         if (held.isEmpty()) {
             return false;
         }
 
         ItemStack copy = held.copy();
-        if (!client.player.getInventory().add(copy)) {
-            client.player.drop(copy, false);
-        }
-        return true;
+
+        return client.player.getInventory().add(copy);
     }
 
     static void showMessage(Minecraft client, String message) {
+
         if (client.player != null) {
-            client.player.displayClientMessage(Component.literal(message), false);
+            client.player.sendOverlayMessage(Component.literal(message));
         }
     }
 }
