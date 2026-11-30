@@ -1,4 +1,3 @@
-
 package pl.itemduplicator;
 
 import com.mojang.blaze3d.platform.InputConstants;
